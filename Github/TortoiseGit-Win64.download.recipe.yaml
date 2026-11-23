@@ -36,7 +36,7 @@ Process:
   Comment: Check the signature on the downloaded file
   Arguments:
     MAIN_PATH: '%pathname%'
-    expected_subject: CN="Open Source Developer, Sven Strickroth", O=Open Source Developer, S=Bayern, C=DE
+    expected_subject: CN=Open Source Developer Sven Strickroth, O=Open Source Developer, S=Bayern, C=DE
     input_path: '%pathname%'
 
 - Processor: StopProcessingIf

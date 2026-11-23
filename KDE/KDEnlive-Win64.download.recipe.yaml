@@ -1,0 +1,37 @@
+Description: Downloads the latest version of KDEnlive.
+Identifier: com.github.NickETH.recipes.download.KDEnlive-Win64
+MinimumVersion: 1.3.1
+
+Input:
+  NAME: KDEnlive
+  VENDOR: 'kde.org'
+  PLATFORM: x64
+  PF_STRING: _64
+  USER_AGENT: Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:81.0) Gecko/20100101 Firefox/81.0
+ 
+Process:
+- Processor: URLTextSearcher
+  Arguments:
+    # https://download.kde.org/stable/kdenlive/26.04/windows/kdenlive-26.04.3.exe
+    re_pattern: (https:\/\/download.kde.org/stable/kdenlive/[a-zA-Z0-9.-]+/windows/kdenlive-(?P<version>([0-9]+\.)*[0-9]+)\.exe)
+    url: https://kdenlive.org/download
+    request_headers:
+      user-agent: '%USER_AGENT%'
+    # curl_opts:
+    # - -L
+
+- Processor: URLDownloader
+  Arguments:
+    filename: '%NAME%-%PLATFORM%.exe'
+    url: '%match%'
+    
+- Processor: StopProcessingIf
+  Arguments:
+    predicate: download_changed == False
+
+- Processor: EndOfCheckPhase
+
+- Processor: WindowsSignatureVerifier
+  Arguments:
+    expected_subject: CN=K Desktop Environment e.V., O=K Desktop Environment e.V., S=Berlin, C=DE, OID.2.5.4.15=Private Organization, OID.1.3.6.1.4.1.311.60.2.1.3=DE, SERIALNUMBER=VR 31685
+    input_path: '%pathname%'
