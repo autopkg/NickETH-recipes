@@ -23,7 +23,7 @@ Process:
     recipe_path: '%RECIPE_PATH%'
     ver_fields: '4'
 
-- Processor: com.github.sebtomasi.SharedProcessors/RenameVar
+- Processor: com.github.NickETH.recipes.SharedProcessors/RenameVar
   Arguments:
     input_var: '%NAME%%PF_STRING%_%build_ver%%LANG_STRING%'
     rename_var: pkg_dir
@@ -40,23 +40,23 @@ Process:
     extract_dir: '%BUILD_DIR%\%pkg_dir%\sourceunzipped'
     extract_file: '@%BUILD_DIR%\%pkg_dir%\helpers\iTunes%PF_SHORT%-files.txt'
 
-- Processor: com.github.NickETH.recipes.SharedProcessors/MSIRunSQLget
-  Comment: Get the version from Bonjour%PF_SHORT%.msi into msi_value
-  Arguments:
-    SQL_command: SELECT `Value` FROM `Property` WHERE `Property`='ProductVersion'
-    msi_path: '%BUILD_DIR%\%pkg_dir%\sourceunzipped\Bonjour%PF_SHORT%.msi'
+# - Processor: com.github.NickETH.recipes.SharedProcessors/MSIRunSQLget
+  # Comment: Get the version from Bonjour%PF_SHORT%.msi into msi_value
+  # Arguments:
+    # SQL_command: SELECT `Value` FROM `Property` WHERE `Property`='ProductVersion'
+    # msi_path: '%BUILD_DIR%\%pkg_dir%\sourceunzipped\Bonjour%PF_SHORT%.msi'
 
-- Processor: com.github.sebtomasi.SharedProcessors/RenameVar
-  Arguments:
-    input_var: '%msi_value%'
-    rename_var: BJ_version
+# - Processor: com.github.NickETH.recipes.SharedProcessors/RenameVar
+  # Arguments:
+    # input_var: '%msi_value%'
+    # rename_var: BJ_version
 
-- Processor: Copier
-  Comment: Copy the Bonjour64.msi to the release folder
-  Arguments:
-    destination_path: '%BUILD_DIR%\%pkg_dir%\release\Bonjour%PF_SHORT%_%BJ_version%%LANG_STRING%.msi'
-    overwrite: 'true'
-    source_path: '%BUILD_DIR%\%pkg_dir%\sourceunzipped\Bonjour%PF_SHORT%.msi'
+# - Processor: Copier
+  # Comment: Copy the Bonjour64.msi to the release folder
+  # Arguments:
+    # destination_path: '%BUILD_DIR%\%pkg_dir%\release\Bonjour%PF_SHORT%_%BJ_version%%LANG_STRING%.msi'
+    # overwrite: 'true'
+    # source_path: '%BUILD_DIR%\%pkg_dir%\sourceunzipped\Bonjour%PF_SHORT%.msi'
 
 - Processor: com.github.NickETH.recipes.SharedProcessors/MSIRunSQLget
   Comment: Get the version from AppleMobileDeviceSupport%PF_SHORT%.msi into msi_value
@@ -64,7 +64,7 @@ Process:
     SQL_command: SELECT `Value` FROM `Property` WHERE `Property`='ProductVersion'
     msi_path: '%BUILD_DIR%\%pkg_dir%\sourceunzipped\AppleMobileDeviceSupport%PF_SHORT%.msi'
 
-- Processor: com.github.sebtomasi.SharedProcessors/RenameVar
+- Processor: com.github.NickETH.recipes.SharedProcessors/RenameVar
   Arguments:
     input_var: '%msi_value%'
     rename_var: AMDS_version
@@ -187,22 +187,22 @@ Process:
     workfile: '1031'
     workfolder: '%BUILD_DIR%\%pkg_dir%\sourceunzipped'
 
-- Processor: com.github.NickETH.recipes.SharedProcessors/MSIRunSQL
-  Comment: Change a few settings in the Bonjour64 MSI-file
-  Arguments:
-    SQL_command:
-    - UPDATE `ServiceInstall` SET `ServiceInstall`.`StartType`=4 WHERE `ServiceInstall`.`ServiceInstall`='Bonjour_Service'
-    - UPDATE `ServiceControl` SET `ServiceControl`.`Event`=162 WHERE `ServiceControl`.`ServiceControl`='Bonjour_Service'
-    msi_path: '%BUILD_DIR%\%pkg_dir%\release\Bonjour%PF_SHORT%_%BJ_version%%LANG_STRING%.msi'
+# - Processor: com.github.NickETH.recipes.SharedProcessors/MSIRunSQL
+  # Comment: Change a few settings in the Bonjour64 MSI-file
+  # Arguments:
+    # SQL_command:
+    # - UPDATE `ServiceInstall` SET `ServiceInstall`.`StartType`=4 WHERE `ServiceInstall`.`ServiceInstall`='Bonjour_Service'
+    # - UPDATE `ServiceControl` SET `ServiceControl`.`Event`=162 WHERE `ServiceControl`.`ServiceControl`='Bonjour_Service'
+    # msi_path: '%BUILD_DIR%\%pkg_dir%\release\Bonjour%PF_SHORT%_%BJ_version%%LANG_STRING%.msi'
 
-- Processor: com.github.NickETH.recipes.SharedProcessors/MSIApplySumInfo
-  Arguments:
-    cmnds_sinfo:
-      /j: Bonjour x64 %BJ_version% ML
-      /o: Version %BJ_version% for ETHZ ID. %us_date% by AutoPkg
-      /p: x64;1033
-      /t: Bonjour x64 %BJ_version% ML
-    msi_path: '%BUILD_DIR%\%pkg_dir%\release\Bonjour%PF_SHORT%_%BJ_version%%LANG_STRING%.msi'
+# - Processor: com.github.NickETH.recipes.SharedProcessors/MSIApplySumInfo
+  # Arguments:
+    # cmnds_sinfo:
+      # /j: Bonjour x64 %BJ_version% ML
+      # /o: Version %BJ_version% for ETHZ ID. %us_date% by AutoPkg
+      # /p: x64;1033
+      # /t: Bonjour x64 %BJ_version% ML
+    # msi_path: '%BUILD_DIR%\%pkg_dir%\release\Bonjour%PF_SHORT%_%BJ_version%%LANG_STRING%.msi'
 
 - Processor: com.github.NickETH.recipes.SharedProcessors/MSIRunSQL
   Comment: Change a few settings in the AppleMobileDeviceSupport64 MSI-file

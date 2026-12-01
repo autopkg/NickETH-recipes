@@ -1,0 +1,225 @@
+Description: Imports iTunes x64 and its helpers to BMS
+Identifier: com.github.NickETH.recipes.BMS.iTunes-Win64
+ParentRecipe: com.github.NickETH.recipes.build.iTunes-Win64
+MinimumVersion: 1.3.1
+
+Input:
+  NAME: iTunes
+  PLATFORM: x64
+  PF_SHORT: '64'
+  PF_STRING: _64
+  LANG_STRING: _ML
+  VENDOR: 'Apple'
+  LANG_STRING: _ML
+  DIP_NAME: 'iTunes'
+  DIP_SUBDIR: ML_x64
+
+Process:
+- Processor: com.github.NickETH.recipes.SharedProcessors/TextSubstituer
+  Arguments:
+    input_string: '%build_ver%'
+    pattern_replace:
+    - pattern: \.
+      repl: _
+
+- Processor: com.github.NickETH.recipes.SharedProcessors/MSIRunSQLget
+  Arguments:
+    SQL_command: SELECT `Value` FROM `Property` WHERE `Property`='Manufacturer'
+    msi_path: '%BUILD_DIR%\%pkg_dir%\release\%NAME%%PF_STRING%_%build_ver%%LANG_STRING%.msi'
+
+- Processor: com.github.NickETH.recipes.SharedProcessors/MSIRunSQLget
+  Arguments:
+    # First 1 variables are extra settings for the software detection rule, not belonging to this processor
+    VENDORMSI: '%msi_value%'
+    SQL_command: SELECT `Value` FROM `Property` WHERE `Property`='ProductName'
+    msi_path: '%BUILD_DIR%\%pkg_dir%\release\%NAME%%PF_STRING%_%build_ver%%LANG_STRING%.msi'
+
+- Processor: com.github.NickETH.recipes.SharedProcessors/MSIRunSQLget
+  Arguments:
+    # First 1 variables are extra settings for the software detection rule, not belonging to this processor
+    NAMEMSI: '%msi_value%'
+    SQL_command: SELECT `Value` FROM `Property` WHERE `Property`='ProductLanguage'
+    msi_path: '%BUILD_DIR%\%pkg_dir%\release\%NAME%%PF_STRING%_%build_ver%%LANG_STRING%.msi'
+
+- Processor: com.github.NickETH.recipes.SharedProcessors/MSIRunSQLget
+  Arguments:
+    # First 1 variables are extra settings for the software detection rule, not belonging to this processor
+    MSILANG: '%msi_value%'
+    SQL_command: SELECT `Value` FROM `Property` WHERE `Property`='ProductVersion'
+    msi_path: '%BUILD_DIR%\%pkg_dir%\release\%NAME%%PF_STRING%_%build_ver%%LANG_STRING%.msi'
+
+- Processor: com.github.NickETH.recipes.SharedProcessors/MSIRunSQLget
+  Arguments:
+    # First 1 variables are extra settings for the software detection rule, not belonging to this processor
+    MSIVERSION: '%msi_value%'
+    SQL_command: SELECT `Value` FROM `Property` WHERE `Property`='ProductCode'
+    msi_path: '%BUILD_DIR%\%pkg_dir%\release\%NAME%%PF_STRING%_%build_ver%%LANG_STRING%.msi'
+
+- Processor: com.github.NickETH.recipes.SharedProcessors/BMSImporter
+  Comment: Import the Application into Baramundi (BMS) QSS
+  Arguments:
+    bms_CM_entry: AutoPKG-BMSImporter
+    bms_app_category: baramundi Application
+    bms_app_comment: 'Imported by: AutoPkg, %us_date% %time%'
+    bms_app_conschecks: "CheckAppRC=0,3010\r\nDeinstall.CheckAppRC=0,1605,3010"
+    bms_app_dependencies:
+    # - Bonjour~~~%BJ_version% ML (x64)
+    - Mobile Device Support~~~%AMDS_version% ML (x64)
+    bms_app_installcmd: '{DIP}\Apl\%DIP_NAME%\%parsed_string%\%DIP_SUBDIR%\%NAME%%PF_STRING%_%build_ver%%LANG_STRING%.msi'
+    bms_app_installparm: /qn /norestart ALLUSERS=1 TRANSFORMS=:1031
+    bms_app_integration:
+    - appname: '%NAME%'
+      bundles:
+      - action: exchange
+        name: nV_%NAME%
+      - action: add
+        name: aV_%NAME% Uninstall
+        version: new
+      - action: add
+        name: oV_%NAME% Uninstall
+        version: previous
+      copyfolders: 1
+      currentversion:
+        bundle: nV_%NAME%
+        search: '[d]+\.[d]+\.[d]+\.[d]+ ML (%PLATFORM%)'
+        type: bundles
+      platform: (%PLATFORM%)
+      subspec: ''
+      vendor: '%VENDOR%'
+      version: '%build_ver% ML'
+      overrideSW-List-Name: '%NAME%'
+      SWDetectionRules:
+      - Name: '%NAMEMSI%'
+        Vendor: '%VENDORMSI%'
+        Version: '%MSIVERSION%'
+        Language: '%MSILANG%'
+        PathType: "2"
+        RegKey: '%msi_value%'
+        ApplyMode: "0"
+        Category: "baramundi Application"
+        Comments: ''
+    bms_app_sharepoint:
+    - SW-List-Name: '%NAME%'
+      versionplatformtag: '%build_ver% ML (%PLATFORM%)'
+    bms_job_kiosk:
+    - jobname: '%NAME%'
+      substring: 'Taskkill'
+      jobdescription: 'iTunes ist ein universeller Multimedia-Manager von Apple. Features: Abspielen, Konvertieren, Brennen, Organisieren und Kaufen von Musik, Hörbüchern, Podcasts und Filmen. Multimedia-Inhalte von iPod, iPad und iPhone verwalten, so wie diese Geräte sichern.'
+      autoenableapp: '%NAME% - Enable AutoUpdate'
+      autoreleasejob: '@_AU-Rel_%NAME%'
+    bms_app_iopt_copylocal: 'true'
+    bms_app_iopt_rebootbhv: NoReboot
+    bms_app_iopt_reinstall: 'false'
+    bms_app_iopt_usebbt: true
+    bms_app_name: '%NAME%'
+    bms_app_parentid: '%BMS_IMPORT_OU_GUID%'
+    bms_app_seccont: LocalSystem
+    bms_app_uninstcmd: msiexec.exe
+    bms_app_uninstparm: /x %msi_value% /qn /norestart
+    bms_app_valid4os: '%BMS_OS4X64%,%BMS_OS4SRV%'
+    bms_app_vendor: '%VENDOR%'
+    bms_app_version: '%build_ver% ML (%PLATFORM%)'
+    bms_serverport: '%BMS_SERVER_PORT%'
+    bms_serverurl: '%BMS_SERVER1%'
+    bms_username: '%BMS_USERNAME1%'
+    inst_file_src_dest: '%BUILD_DIR%\%pkg_dir%\release\iTunes*.ms?|%BMS_IMPORT_PATH_TST%\%DIP_NAME%\%parsed_string%\%DIP_SUBDIR%'
+    json_file_dest: '%BMS_IMPORT_PATH_TST%\%DIP_NAME%\bms_app_integration.json'
+    read_file_src_dest: '%BUILD_DIR%\%pkg_dir%\read\*-%NAME%%PF_STRING%_%build_ver%%LANG_STRING%.txt|%BMS_IMPORT_PATH_TST%\%DIP_NAME%\%parsed_string%\DEV'
+    icon_file_src: '%BUILD_DIR%\%pkg_dir%\icons\*.*'
+
+- Processor: com.github.NickETH.recipes.SharedProcessors/MSIRunSQLget
+  Arguments:
+    SQL_command: SELECT `Value` FROM `Property` WHERE `Property`='Manufacturer'
+    msi_path: '%BUILD_DIR%\%pkg_dir%\release\AppleMobileDeviceSupport64_%AMDS_version%_ML.msi'
+
+- Processor: com.github.NickETH.recipes.SharedProcessors/MSIRunSQLget
+  Arguments:
+    # First 1 variables are extra settings for the software detection rule, not belonging to this processor
+    VENDORMSI: '%msi_value%'
+    SQL_command: SELECT `Value` FROM `Property` WHERE `Property`='ProductName'
+    msi_path: '%BUILD_DIR%\%pkg_dir%\release\AppleMobileDeviceSupport64_%AMDS_version%_ML.msi'
+
+- Processor: com.github.NickETH.recipes.SharedProcessors/MSIRunSQLget
+  Arguments:
+    # First 1 variables are extra settings for the software detection rule, not belonging to this processor
+    NAMEMSI: '%msi_value%'
+    SQL_command: SELECT `Value` FROM `Property` WHERE `Property`='ProductLanguage'
+    msi_path: '%BUILD_DIR%\%pkg_dir%\release\AppleMobileDeviceSupport64_%AMDS_version%_ML.msi'
+
+- Processor: com.github.NickETH.recipes.SharedProcessors/MSIRunSQLget
+  Arguments:
+    # First 1 variables are extra settings for the software detection rule, not belonging to this processor
+    MSILANG: '%msi_value%'
+    SQL_command: SELECT `Value` FROM `Property` WHERE `Property`='ProductVersion'
+    msi_path: '%BUILD_DIR%\%pkg_dir%\release\AppleMobileDeviceSupport64_%AMDS_version%_ML.msi'
+
+- Processor: com.github.NickETH.recipes.SharedProcessors/MSIRunSQLget
+  Arguments:
+    # First 1 variables are extra settings for the software detection rule, not belonging to this processor
+    MSIVERSION: '%msi_value%'
+    SQL_command: SELECT `Value` FROM `Property` WHERE `Property`='ProductCode'
+    msi_path: '%BUILD_DIR%\%pkg_dir%\release\AppleMobileDeviceSupport64_%AMDS_version%_ML.msi'
+
+- Processor: com.github.NickETH.recipes.SharedProcessors/BMSImporter
+  Comment: Import the Application into Baramundi (BMS)
+  Arguments:
+    bms_CM_entry: AutoPKG-BMSImporter
+    bms_app_category: baramundi Application
+    bms_app_comment: 'Imported by: AutoPkg, %us_date% %time%'
+    bms_app_conschecks: "CheckAppRC=0,3010\r\nDeinstall.CheckAppRC=0,1605,3010"
+    bms_app_installcmd: '{DIP}\Apl\%DIP_NAME%\%parsed_string%\AMDS_x64\AppleMobileDeviceSupport64_%AMDS_version%%LANG_STRING%.msi'
+    bms_app_installparm: /qn /norestart ALLUSERS=1
+    bms_app_integration:
+    - appname: 'Mobile Device Support'
+      bundles:
+      - action: exchange
+        name: 'nV_Mobile Device Support'
+      - action: add
+        name: 'aV_Mobile Device Support Uninstall'
+        version: new
+      - action: add
+        name: 'oV_Mobile Device Support Uninstall'
+        version: previous
+      copyfolders: 1
+      currentversion:
+        bundle: 'nV_Mobile Device Support'
+        search: '[d]+\.[d]+\.[d]+\.[d]+ ML (%PLATFORM%)'
+        type: bundles
+      platform: (%PLATFORM%)
+      subspec: ''
+      vendor: '%VENDOR%'
+      version: '%AMDS_version% ML'
+      overrideSW-List-Name: 'Mobile Device Support'
+      SWDetectionRules:
+      - Name: '%NAMEMSI%'
+        Vendor: '%VENDORMSI%'
+        Version: '%MSIVERSION%'
+        Language: '%MSILANG%'
+        PathType: "2"
+        RegKey: '%msi_value%'
+        ApplyMode: "0"
+        Category: "baramundi Application"
+        Comments: ''
+    bms_app_sharepoint:
+    - SW-List-Name: 'Mobile Device Support'
+      versionplatformtag: '%AMDS_version% ML (%PLATFORM%)'
+    bms_app_iopt_copylocal: 'true'
+    bms_app_iopt_rebootbhv: NoReboot
+    bms_app_iopt_reinstall: 'false'
+    bms_app_iopt_usebbt: true
+    bms_app_name: 'Mobile Device Support'
+    bms_app_parentid: '%BMS_IMPORT_OU_GUID%'
+    bms_app_seccont: LocalSystem
+    bms_app_uninstcmd: msiexec.exe
+    bms_app_uninstparm: /x %msi_value% /qn /norestart
+    bms_app_valid4os: '%BMS_OS4X64%,%BMS_OS4SRV%'
+    bms_app_vendor: '%VENDOR%'
+    bms_app_version: '%AMDS_version% ML (%PLATFORM%)'
+    bms_serverport: '%BMS_SERVER_PORT%'
+    bms_serverurl: '%BMS_SERVER1%'
+    bms_username: '%BMS_USERNAME1%'
+    inst_file_src_dest: '%BUILD_DIR%\%pkg_dir%\release\AppleMobileDeviceSupport64*.ms?|%BMS_IMPORT_PATH_TST%\%DIP_NAME%\%parsed_string%\AMDS_x64'
+    json_file_dest: '%BMS_IMPORT_PATH_TST%\%DIP_NAME%\bms_app_integration.json'
+    icon_file_src: '%BUILD_DIR%\%pkg_dir%\icons\*.*'
+
+- Processor: EndOfCheckPhase

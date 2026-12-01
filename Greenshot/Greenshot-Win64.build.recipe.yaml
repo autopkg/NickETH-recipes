@@ -27,7 +27,7 @@ Process:
     recipe_path: '%RECIPE_PATH%'
     ver_fields: '3'
 
-- Processor: com.github.sebtomasi.SharedProcessors/RenameVar
+- Processor: com.github.NickETH.recipes.SharedProcessors/RenameVar
   Arguments:
     input_var: '%NAME%%PF_STRING%_%build_ver%%LANG_STRING%'
     rename_var: pkg_dir
@@ -54,6 +54,7 @@ Process:
     exe_file: 'cmd.exe'
     exe_folder: '%RECIPE_CACHE_DIR%'
 
+# See: https://github.com/greenshot/greenshot/issues/1226 Maybe the better solution?
 - Processor: com.github.NickETH.recipes.SharedProcessors/ExecuteFile
   Comment: remove "PrivilegesRequired=lowest", because it redirects uninstall info to HKCU! Set "VersionInfoVersion"
   Arguments:
@@ -75,15 +76,44 @@ Process:
     exe_file: 'C:\Program Files\Git\usr\bin\sed.exe'
     exe_folder: '%RECIPE_CACHE_DIR%'
  
-# - Processor: com.github.NickETH.recipes.SharedProcessors/ExecuteFile
-  # Comment: delete run command from the end of the installation
+- Processor: com.github.NickETH.recipes.SharedProcessors/ExecuteFile
+  Comment: 'corrects an error, when registry lines start with "Root: HKA" and adds the missing strings.'
+  Arguments:
+    cmdline_args:
+    - '-i'
+    - '-e'
+    - '"/^PrivilegesRequiredOverridesAllowed=dialog commandline$/! s/^PrivilegesRequiredOverridesAllowed=dialog$/& commandline/"'
+    - '%BUILD_DIR%\%pkg_dir%\helpers\install_script.iss'
+    exe_file: 'C:\Program Files\Git\usr\bin\sed.exe'
+    exe_folder: '%RECIPE_CACHE_DIR%'
+
+# - Processor: URLDownloader
   # Arguments:
-    # cmdline_args:
-    # - '-i'
-    # - 's/AppUpdatesURL=https:\/\/getgreenshot.org/VersionInfoVersion=%version%/'
-    # - '%BUILD_DIR%\%pkg_dir%\helpers\install_script.iss'
-    # exe_file: 'C:\Program Files\Git\usr\bin\sed.exe'
-    # exe_folder: '%RECIPE_CACHE_DIR%'
+    # CHECK_FILESIZE_ONLY: 'False'
+    # filename: '%BUILD_DIR%\%pkg_dir%\helpers\Code.iss'
+    # url: 'https://raw.githubusercontent.com/greenshot/greenshot/refs/heads/main/src/Greenshot-Installer/includes/code.iss'
+
+- Processor: com.github.NickETH.recipes.SharedProcessors/ExecuteFile
+  Comment: 'Exchanges the {#ExeName} variable with its real value "Greenshot" in Code.iss.'
+  Arguments:
+    cmdline_args:
+    - '-i'
+    - '-e'
+    - '"s/{#ExeName}/Greenshot/g"'
+    - '%BUILD_DIR%\%pkg_dir%\helpers\Code.iss'
+    exe_file: 'C:\Program Files\Git\usr\bin\sed.exe'
+    exe_folder: '%RECIPE_CACHE_DIR%'
+
+- Processor: com.github.NickETH.recipes.SharedProcessors/ExecuteFile
+  Comment: 'Exchanges the {#AutostartComponentGuid} variable with the real "GUID" in Code.iss.'
+  Arguments:
+    cmdline_args:
+    - '-i'
+    - '-e'
+    - '"s/{#AutostartComponentGuid}/17A6D9DC-E818-4278-992A-167EF0FAC433/g"'
+    - '%BUILD_DIR%\%pkg_dir%\helpers\Code.iss'
+    exe_file: 'C:\Program Files\Git\usr\bin\sed.exe'
+    exe_folder: '%RECIPE_CACHE_DIR%'
 
 - Processor: com.github.NickETH.recipes.SharedProcessors/ExecuteFile
   Comment: append the code block to the iss-file
@@ -92,6 +122,9 @@ Process:
     - /C
     - copy
     - /y
+    # - '%BUILD_DIR%\%pkg_dir%\helpers\defines.iss'
+    # - /a
+    # - '+'
     - '%BUILD_DIR%\%pkg_dir%\helpers\install_script.iss'
     - /a
     - '+'
@@ -100,6 +133,17 @@ Process:
     - '%BUILD_DIR%\%pkg_dir%\sourceunzipped\install_script.iss'
     - /a
     exe_file: 'cmd.exe'
+    exe_folder: '%RECIPE_CACHE_DIR%'
+
+- Processor: com.github.NickETH.recipes.SharedProcessors/ExecuteFile
+  Comment: 'Removes a non printable char, which is part of the resulting install_script.iss file.'
+  Arguments:
+    cmdline_args:
+    - '-i'
+    - '-e'
+    - '"s/\x1a//g"'
+    - '%BUILD_DIR%\%pkg_dir%\sourceunzipped\install_script.iss'
+    exe_file: 'C:\Program Files\Git\usr\bin\sed.exe'
     exe_folder: '%RECIPE_CACHE_DIR%'
 
 - Processor: com.github.NickETH.recipes.SharedProcessors/InnoEditor
