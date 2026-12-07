@@ -1,0 +1,37 @@
+# Python packages for the processors in
+#   https://github.com/autopkg/NickETH-recipes
+#   https://github.com/NickETH/haircut-recipes (Processors)
+# AutoPkg core itself only needs pyyaml, appdirs, certifi, lxml (installed by the MSI).
+#
+# Installed during the Docker build (see Dockerfile). On a regular Windows host:
+#   py -m pip install --prefer-binary -r requirements-processors.txt
+#   py -m playwright install --no-shell chromium
+#
+# Intentionally unpinned. For reproducible builds, pin the versions with uv:
+#   uv pip compile requirements-processors.txt --python-version 3.14 --python-platform windows -o requirements-processors.lock.txt
+
+# --- Windows / MSI ------------------------------------------------------------
+python-msilib        # msilib (removed from the standard library in Python 3.13)
+pywin32              # win32api, win32com (MSIAddFileHash, WinPEVersionExtractor)
+pythonnet            # clr + WiX DTF (MSIimportMergeModule, MSIofflinePatcher, AppIconExtractor)
+msl-loadlib          # LoadLibrary (MSIimportMergeModule)
+comtypes             # COM backend for msl-loadlib (MSM.Merge2.1)
+
+# --- Web ----------------------------------------------------------------------
+playwright           # Rendered*/Downloader processors; browser: playwright install chromium
+aiohttp              # MS_store_urlgen
+
+# --- MS Store -----------------------------------------------------------------
+tqdm                 # MSStoreAppGet
+pypdl                # MSStoreAppGet
+
+# --- Secrets ------------------------------------------------------------------
+keyring              # SignToolSign (Windows Credential Manager)
+
+# --- haircut-recipes: AppIconExtractor ----------------------------------------
+icoextract
+Pillow
+python-magic-standalone   # 'magic' incl. current libmagic DLL (not python-magic-bin)
+
+# --- Replacement for distutils.LooseVersion (VMware providers; distutils is gone since 3.12)
+packaging
