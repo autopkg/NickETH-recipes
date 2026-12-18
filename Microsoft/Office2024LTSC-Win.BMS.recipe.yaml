@@ -1,0 +1,186 @@
+Description: Imports Office 2024 LTSC x86 to BMS
+Identifier: com.github.NickETH.recipes.BMS.Office2024LTSC-Win
+ParentRecipe: com.github.NickETH.recipes.build.Office2024LTSC-Win
+MinimumVersion: 2.3.1
+
+Input:
+  NAME: Office2024LTSC
+  NAME_LONG: 'Office 2024 LTSC'
+  VENDOR: 'Microsoft'
+  PLATFORM: x86
+  PF_STRING: ''
+  LANG_STRING: _ML
+  DIP_NAME: Office_on_Prem
+  DIP_SUBDIR: 2024LTSC_32
+
+Process:
+- Processor: com.github.sebtomasi.SharedProcessors/TextSubstituer
+  Arguments:
+    input_string: '%versionint%'
+    pattern_replace:
+    - pattern: \.
+      repl: _
+
+- Processor: com.github.sebtomasi.SharedProcessors/RenameVar
+  Arguments:
+    input_var: '%parsed_string%%LANG_STRING%'
+    rename_var: ver_int_dir
+
+
+- Processor: com.github.NickETH.recipes.SharedProcessors/BDSGenerator
+  Comment: Create a new baramundi deploy script (BDS) file.
+  Arguments:
+    BDS_file: '%BUILD_DIR%\%pkg_dir%\release\install.bds'
+    new_actions:
+    - ACTION: 'type: Comment |||comment: 0'
+      DATA:
+        VALUE: '******************************'
+    - ACTION: 'type: Comment |||comment: 0'
+      DATA:
+        VALUE: 'Microsoft Office 2024 LTSC'
+    - ACTION: 'type: Comment |||comment: 0'
+      DATA:
+        VALUE: 'Install-/Uninstall-Script for %NAME%'
+    - ACTION: 'type: Comment |||comment: 0'
+      DATA:
+        VALUE: '******************************'
+    - ACTION: 'type: Comment |||comment: 0'
+      DATA:
+        VALUE: 'Version: 261218'
+    - ACTION: 'type: Comment |||comment: 0'
+      DATA:
+        VALUE: '**********'
+    - ACTION: 'type: Comment |||comment: 0'
+      DATA:
+        VALUE: 'ChangeLog:'
+    - ACTION: 'type: Comment |||comment: 0'
+      DATA:
+        VALUE: '20260401 - Hm: Bugfix (x64 mode is needed here too)'
+    - ACTION: 'type: Comment |||comment: 0'
+      DATA:
+        VALUE: '******************************'
+    - ACTION: 'type: Comment |||comment: 0'
+      DATA:
+        VALUE: 'set variable'
+    - ACTION: 'type: SetX64Mode ||| level: 1'
+      DATA:
+        MODE: 1
+    - ACTION: 'type: EvalVar ||| level: 1'
+      DATA:
+        VARNAME: isOfficeInstalled
+        SOURCE: Registry
+        OPTIONS: 0      
+        Properties: |
+            <PropertyEntry><Param>Key</Param><Value>SOFTWARE\Microsoft\Office\ClickToRun\Configuration</Value></PropertyEntry>
+            <PropertyEntry><Param>Registry</Param><Value>HKEY_LOCAL_MACHINE</Value></PropertyEntry>
+            <PropertyEntry><Param>Value</Param><Value>AudienceData</Value></PropertyEntry>
+    - ACTION: 'type: SetVar ||| level: 1'
+      DATA:
+        VARNAME: VerSubDir
+        VALUE: '%ver_int_dir%'
+        OPTIONS: 0
+    - ACTION: 'type: SetVar ||| level: 1'
+      DATA:
+        VARNAME: officeVersion
+        VALUE: '%versionint%'
+        OPTIONS: 0        
+    - ACTION: 'type: SetX64Mode ||| level: 1'
+      DATA:
+        MODE: 0
+    - ACTION: 'type: Comment'
+      DATA:
+        VALUE: '###   INSTALL   ###'
+    - ACTION: 'type: Conditional ||| level: 1'
+      DATA: ''
+      CONDITION:
+        op1: "{isOfficeInstalled}"
+        op: "MATCHES"
+        op2: "NOTFOUND"
+        options: "0"
+    - ACTION: 'type: IncludeBDS ||| level: 2'
+      DATA:
+        FILENAME: '..\global\install.bds'
+        DATERESOLVED: 0
+        FILENAMERESOLVED: ""
+        RESOLVINGMACHINE: ""
+        RESOLVEERROR: ""
+    - ACTION: 'type: Comment'
+      DATA:
+        VALUE: '###   Update   ###'
+    - ACTION: 'type: Conditional ||| level: 1'
+      DATA: ''
+      CONDITION:
+        op1: "{isOfficeInstalled}"
+        op: "DOESNOTMATCH"
+        op2: "NOTFOUND"
+        options: "0"
+    - ACTION: 'type: IncludeBDS ||| level: 2'
+      DATA:
+        FILENAME: '..\global\update.bds'
+        DATERESOLVED: 0
+        FILENAMERESOLVED: ""
+        RESOLVINGMACHINE: ""
+        RESOLVEERROR: ""
+
+- Processor: com.github.NickETH.recipes.SharedProcessors/BMSImporter
+  Comment: Import the Application into Baramundi (BMS)
+  Arguments:
+    bms_CM_entry: AutoPKG-BMSImporter
+    bms_app_category: baramundi Application
+    bms_app_comment: 'Imported by: AutoPkg, %us_date% %time%'
+    bms_app_conschecks: "CheckAppRC=0,3010\r\nDeinstall.CheckAppRC=0,1605,3010"
+    bms_app_installbds: '{DIP}\Apl\%DIP_NAME%\%DIP_SUBDIR%\%ver_int_dir%\install.bds'
+    bms_app_integration:
+    - appname: '%NAME_LONG%'
+      bundles:
+      - action: exchange
+        name: nV_%NAME_LONG%
+      - action: add
+        name: aV_%NAME_LONG% Uninstall
+        version: new
+      - action: add
+        name: oV_%NAME_LONG% Uninstall
+        version: previous
+      currentversion:
+        bundle: nV_%NAME_LONG%
+        search: '[d]+\.[d]+\.[d]+\.[d]+ ML (%PLATFORM%)'
+        type: bundles
+      platform: (%PLATFORM%)
+      subspec: ''
+      vendor: '%VENDOR%'
+      version: '%versionint% ML'
+      appfilesdir: '%DIP_NAME%\%DIP_SUBDIR%'
+    bms_app_sharepoint:
+    - SW-List-Name: '%NAME_LONG%'
+      versionplatformtag: '%versionint% ML'
+    bms_job_kiosk:
+    - jobname: '%NAME_LONG%'
+      substring: 'Taskkill'
+      jobdescription: 'Microsoft Office 2024 LTSC x86 is meant for systems which do not have internet access.'
+      autoenableapp: '%NAME_LONG% %PLATFORM% - Enable AutoUpdate'
+      autoreleasejob: '@_AU-Rel_%NAME_LONG% %PLATFORM%'
+    bms_app_iopt_copylocal: 'false'
+    bms_app_iopt_rebootbhv: NoReboot
+    bms_app_iopt_reinstall: 'true'
+    bms_app_iopt_usebbt: true
+    bms_app_localfilecopy:
+    - '{DIP}\Apl\%DIP_NAME%\%DIP_SUBDIR%\global\~~~SingleFolder'
+    - '{DIP}\Apl\%DIP_NAME%\%DIP_SUBDIR%\%ver_int_dir%\install.bds~~~File'
+    - '{DIP}\Apl\%DIP_NAME%\%DIP_SUBDIR%\%ver_int_dir%\Office2024LTSC.zip~~~File'
+    bms_app_name: '%NAME_LONG%'
+    bms_app_parentid: '%BMS_IMPORT_OU_GUID%'
+    bms_app_seccont: LocalSystem
+    bms_app_uninstcmd: 'cmd.exe'
+    bms_app_uninstparm: '/c exit 0'
+    bms_app_valid4os: '%BMS_OS4X64%,%BMS_OS4SRV%,%BMS_OS4X86%'
+    bms_app_vendor: '%VENDOR%'
+    bms_app_version: '%versionint% ML (%PLATFORM%)'
+    bms_serverport: '%BMS_SERVER_PORT%'
+    bms_serverurl: '%BMS_SERVER1%'
+    bms_username: '%BMS_USERNAME1%'
+    inst_file_src_dest: '%BUILD_DIR%\%pkg_dir%\release\*|%BMS_IMPORT_PATH_TST%\%DIP_NAME%\%DIP_SUBDIR%\%ver_int_dir%'
+    read_file_src_dest: '%BUILD_DIR%\%pkg_dir%\read\*-%NAME%%PF_STRING%_%build_ver%_ML.txt|%BMS_IMPORT_PATH_TST%\%DIP_NAME%\%DIP_SUBDIR%\%ver_int_dir%\DEV'
+    json_file_dest: '%BMS_IMPORT_PATH_TST%\%DIP_NAME%\bms_app_integration.json'
+    icon_file_src: '%BUILD_DIR%\%pkg_dir%\icons\*.*'
+
+- Processor: EndOfCheckPhase
