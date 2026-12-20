@@ -14,14 +14,14 @@ Input:
   DIP_SUBDIR: 2024LTSC_32
 
 Process:
-- Processor: com.github.sebtomasi.SharedProcessors/TextSubstituer
+- Processor: com.github.NickETH.recipes.SharedProcessors/TextSubstituer
   Arguments:
     input_string: '%versionint%'
     pattern_replace:
     - pattern: \.
       repl: _
 
-- Processor: com.github.sebtomasi.SharedProcessors/RenameVar
+- Processor: com.github.NickETH.recipes.SharedProcessors/RenameVar
   Arguments:
     input_var: '%parsed_string%%LANG_STRING%'
     rename_var: ver_int_dir
