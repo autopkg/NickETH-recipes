@@ -8,7 +8,7 @@ Input:
   NAME_LONG: 'Office 2024 LTSC'
   VENDOR: 'Microsoft'
   PLATFORM: x64
-  PF_STRING: ''
+  PF_STRING: _64
   LANG_STRING: _ML
   DIP_NAME: Office_on_Prem
   DIP_SUBDIR: 2024LTSC_64
@@ -152,7 +152,7 @@ Process:
       appfilesdir: '%DIP_NAME%\%DIP_SUBDIR%'
     bms_app_sharepoint:
     - SW-List-Name: '%NAME_LONG%'
-      versionplatformtag: '%versionint% ML'
+      versionplatformtag: '%versionint% ML (%PLATFORM%)'
     bms_job_kiosk:
     - jobname: '%NAME_LONG%'
       substring: 'Taskkill'
@@ -166,7 +166,7 @@ Process:
     bms_app_localfilecopy:
     - '{DIP}\Apl\%DIP_NAME%\%DIP_SUBDIR%\global\~~~SingleFolder'
     - '{DIP}\Apl\%DIP_NAME%\%DIP_SUBDIR%\%ver_int_dir%\install.bds~~~File'
-    - '{DIP}\Apl\%DIP_NAME%\%DIP_SUBDIR%\%ver_int_dir%\Office2024LTSC.zip~~~File'
+    - '{DIP}\Apl\%DIP_NAME%\%DIP_SUBDIR%\%ver_int_dir%\Office2024LTSC%PF_STRING%.zip~~~File'
     bms_app_name: '%NAME_LONG%'
     bms_app_parentid: '%BMS_IMPORT_OU_GUID%'
     bms_app_seccont: LocalSystem
