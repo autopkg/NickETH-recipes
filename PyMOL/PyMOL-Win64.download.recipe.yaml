@@ -9,10 +9,13 @@ Input:
   PF_STRING: _64
   LANG_STRING: _EN
 
-  SEARCH_URL: https://pymol.org/2/
-  # https://storage.googleapis.com/pymol-storage/installers/PyMOL-3.1.4-Windows-x86_64.exe
-  SEARCH_PATTERN: 'https://storage[.]googleapis[.]com/pymol-storage/installers/PyMOL.*exe'
-  USER_AGENT: AutoPkg/2.7 (Windows NT 10.0; Win64; x64) curl/8.9
+  SEARCH_URL: https://pymol.org/
+  # https://storage.googleapis.com/pymol-storage/installers/PyMOL-3.2.0-Windows-x86_64.exe
+  # Strict pattern: no greedy ".*", so it cannot run across several links on one
+  # (minified) HTML line. Picks the first hit = current release (listed before Legacy 2.x).
+  # SEARCH_PATTERN: 'https://storage\.googleapis\.com/pymol-storage/installers/PyMOL-(?P<version>[0-9][0-9.]*)-Windows-x86_64\.exe'
+  SEARCH_PATTERN: '(?P<url>https://storage\.googleapis\.com/pymol-storage/installers/PyMOL-(?P<version>[0-9][0-9.]*)-Windows-x86_64\.exe)'
+  USER_AGENT: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36
 
 Process:
 - Processor: URLTextSearcher
@@ -20,9 +23,11 @@ Process:
   Arguments:
     re_pattern: '%SEARCH_PATTERN%'
     url: '%SEARCH_URL%'
+    curl_opts:
+    - -L
     request_headers:
       user-agent: '%USER_AGENT%'
-    
+
 - Processor: URLDownloader
   Arguments:
     curl_opts:

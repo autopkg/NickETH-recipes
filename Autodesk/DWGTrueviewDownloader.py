@@ -9,6 +9,7 @@
 # Output needs work.
 # 20251210 Nick Heim: Initial release.
 # 20260706 Nick Heim: Update Cookie- and Download-button selector.
+# 20261221: Cookie-button data-wat-val changed from 'decline all' to 'decline-all'.
 
 import re
 import asyncio
@@ -60,7 +61,8 @@ class DWGTrueviewDownloader(Processor):
         """Use Playwright to render and extract HTML from the given URL."""
         async with async_playwright() as p:
             #browser = await p.chromium.launch(headless=True)
-            browser = await p.chromium.launch(headless=False)
+            #browser = await p.chromium.launch(headless=False)
+            browser = await p.chromium.launch(headless=True, channel="chromium")
 
             context = await browser.new_context(
                 user_agent=("Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
@@ -98,10 +100,13 @@ class DWGTrueviewDownloader(Processor):
                 # if await modal.locator("button:has-text('Decline')").count() > 0:
                     # await modal.locator("button:has-text('Decline')").first.click()
                 # Wait for the cookie banner to appear
-                await page.wait_for_selector('button[data-wat-val="decline all"]', timeout=10000)
+                # Autodesk changed the value from "decline all" to "decline-all"; accept both
+                decline_sel = ('button[data-wat-val="decline-all"], '
+                               'button[data-wat-val="decline all"]')
+                await page.wait_for_selector(decline_sel, timeout=10000)
 
                 # Click the Decline button
-                await page.click('button[data-wat-val="decline all"]')
+                await page.locator(decline_sel).first.click()
             except:
                 pass  # No dialog found
 
