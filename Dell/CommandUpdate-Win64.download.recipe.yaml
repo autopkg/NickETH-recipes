@@ -1,0 +1,83 @@
+Description: Download recipe for Dell Command Update.
+Identifier: com.github.NickETH.recipes.download.CommandUpdate-Win64
+MinimumVersion: 1.3.1
+
+Input:
+  NAME: 'Command Update'
+  NAMESHORT: Command_Update
+  VENDOR: DELL
+  SEARCH_FIRSTURL: https://www.dell.com/support/kbdoc/en-us/000177325/dell-command-update?lwp=rt
+  # <a href="https://www.dell.com/support/home/en-us/drivers/driversdetails?driverid=61R17" target="_blank" rel="noopener noreferrer">Dell Command | Update Application (Classic)</a>
+  SEARCH_SECONDURL: 'href="(https://www\.dell\.com/support/home/en-us/drivers/driversdetails\?driverid=[0-9A-Za-z]+)"[^>]*>[^<]*Dell Command \| Update'
+  SEARCH_THIRDURL: (https://dl.dell.com/[0-9A-Z]*/[0-9]/Dell-Command-Update-Windows-Universal-Application_[0-9A-Z]*_WIN64_(?P<version>([0-9]+\.)*[0-9]+)_A[0-9_]*.EXE)
+
+  USER_AGENT: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36
+  PLATFORM: x64
+  PF_STRING: _64
+
+  INTERNAL_URL: 'put your path here'
+
+
+Process:
+- Processor: com.github.NickETH.recipes.SharedProcessors/RenderedURLTextSearcher
+  Arguments:
+    re_pattern: '%SEARCH_SECONDURL%'
+    url: '%SEARCH_FIRSTURL%'
+    browser_channel: chrome
+    offscreen_window: True
+    user_data_dir: '%RECIPE_CACHE_DIR%\playwright_profile'
+
+- Processor: com.github.NickETH.recipes.SharedProcessors/RenderedURLTextSearcher
+  Arguments:
+    re_pattern: '%SEARCH_THIRDURL%'
+    url: '%match%'
+    referer: '%SEARCH_FIRSTURL%'
+    browser_channel: chrome
+    offscreen_window: True
+    user_data_dir: '%RECIPE_CACHE_DIR%\playwright_profile'
+    wait_until: networkidle
+    time2load: 4000
+
+- Processor: com.github.NickETH.recipes.SharedProcessors/ExecuteFile
+  Comment: create a version.txt file, if it does not exist
+  Arguments:
+    DL_URL: '%match%'
+    cmdline_args:
+    - /C
+    - type
+    - nul
+    - '>>'
+    - version.txt
+    exe_file: 'cmd.exe'
+    exe_folder: '%RECIPE_CACHE_DIR%'
+
+- Processor: URLTextSearcher
+  Arguments:
+    re_pattern: '^(.*)$'
+    url: file://%RECIPE_CACHE_DIR%/version.txt
+    NEW_FILENAME: '%match%'
+
+- Processor: StopProcessingIf
+  Arguments:
+    predicate: '%version% == %match%'
+
+- Processor: URLDownloader
+  Arguments:
+    filename: '%NAMESHORT%_%PLATFORM%.exe'
+    url: '%DL_URL%'
+    request_headers:
+      user-agent: '%USER_AGENT%'
+      referer: https://www.dell.com/
+    CHECK_FILESIZE_ONLY: True
+
+- Processor: FileCreator
+  Comment: Generate the version.txt in the release dir.
+  Arguments:
+    file_content: '%version%'
+    file_path: '%RECIPE_CACHE_DIR%\version.txt'
+
+- Processor: EndOfCheckPhase
+
+# - Processor: StopProcessingIf
+  # Arguments:
+    # predicate: download_changed == False
