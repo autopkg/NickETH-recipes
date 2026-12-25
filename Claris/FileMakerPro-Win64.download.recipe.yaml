@@ -14,7 +14,7 @@ Process:
 - Processor: URLTextSearcher
   Arguments:
     # re_pattern: '%SEARCH_PATTERN%'
-    re_pattern: ("PRO%MAJOR_VERSION%64WIN","url":"(?P<url>https://downloads.claris.com/esd/fmp_(?P<version>[\d.]+)_x64.exe)")
+    re_pattern: ("PRO%MAJOR_VERSION%64WIN","url":"(?P<url>https://downloads.claris.com/esd/fmp_(?P<version>[\d.]+)\w?_x64.exe)")
     url: https://www.filemaker.com/redirects/ss.txt
 
 - Processor: URLDownloader
